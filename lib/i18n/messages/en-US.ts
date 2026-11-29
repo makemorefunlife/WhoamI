@@ -943,9 +943,9 @@ export const messagesEnUS = {
           "Yes, once. Your birth date can be corrected a single time from your account settings; after that, further changes require contacting support.",
       },
       {
-        question: "Will I actually be charged if I check out during the Beta?",
+        question: "Will I actually be charged when I check out?",
         answer:
-          "No. During the Beta, every checkout button opens a test checkout — no real card charge or billing happens, and nothing bills automatically once the Beta ends.",
+          "Yes. Test checkout has ended — every purchase is now a real payment through PayPal, and the plan price is charged to the payment method you choose there. Every plan is a one-time purchase with no subscription or auto-renewal, so nothing is billed again when your access period ends. Test checkouts made during the Beta were never charged.",
       },
       {
         question: "What data do you collect, and is it safe?",

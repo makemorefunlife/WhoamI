@@ -263,7 +263,12 @@ export function cancelTossPayment(
   currency: string = "KRW",
 ): Promise<TossResult> {
   const body: Record<string, unknown> = { cancelReason: params.cancelReason.slice(0, 200) };
-  if (params.cancelAmount !== undefined) body.cancelAmount = params.cancelAmount;
+  if (params.cancelAmount !== undefined) {
+    body.cancelAmount = params.cancelAmount;
+    // Foreign-currency (PayPal/USD) partial cancels must name the currency
+    // (Toss PayPal guide); KRW cancels are sent exactly as before.
+    if (currency !== "KRW") body.currency = currency;
+  }
   return call(
     `/v1/payments/${encodeURIComponent(params.paymentKey)}/cancel`,
     {
