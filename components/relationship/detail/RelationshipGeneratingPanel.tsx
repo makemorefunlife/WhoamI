@@ -3,10 +3,13 @@
 import { motion } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import Logo from "@/components/brand/Logo";
+import LongTaskNotice from "@/components/common/LongTaskNotice";
 import { useLocale } from "@/lib/i18n/LocaleProvider";
 
 type Props = {
   partnerName: string;
+  /** The viewer's own name, when the screen knows it (named waiting copy). */
+  viewerName?: string | null;
   kindLabel: string;
   phase?: "loading" | "generating";
   inProgress?: boolean;
@@ -14,11 +17,27 @@ type Props = {
 
 export default function RelationshipGeneratingPanel({
   partnerName,
+  viewerName = null,
   kindLabel,
   phase = "generating",
   inProgress = false,
 }: Props) {
   const { messages, href: localize } = useLocale();
+
+  // Active generation: the detailed waiting screen (steps, elapsed time,
+  // reassurance when it runs long). Loading a saved report and "already
+  // generating elsewhere" keep the short panel below.
+  if (phase === "generating" && !inProgress) {
+    return (
+      <LongTaskNotice
+        kind="relationship"
+        className="mb-6"
+        me={viewerName}
+        partner={partnerName}
+        closeHint="keep"
+      />
+    );
+  }
 
   let title = messages.report.generatingReportTitle;
   let subtitle = messages.report.generatingSubtitle(partnerName, kindLabel);

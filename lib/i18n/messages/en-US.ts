@@ -1,5 +1,57 @@
 /** Minimal MVP UI catalog — English (default) */
 export const messagesEnUS = {
+  longTask: {
+    usually: (estimate: string) => `Usually takes ${estimate}`,
+    slow: "Taking a little longer — still writing.",
+    keepOpen: "Keep this screen open until it's done.",
+    safeToLeave: "You can close this screen — the analysis keeps going.",
+    lite: {
+      estimate: "10–20 seconds",
+      estimateSec: 15,
+      title: ({ me }: LongTaskNames) => (me ? `Reading ${me}'s natural tendencies` : "Reading your natural tendencies"),
+      steps: ({ me }: LongTaskNames) => [
+        "Looking at the tendencies in your birth details",
+        me ? `Choosing one line that captures ${me}` : "Choosing one line that captures you",
+        "Sorting out how you tend to show up with people",
+        "Finding hints about where you fit best",
+      ],
+    },
+    liteCurrent: {
+      estimate: "10–20 seconds",
+      estimateSec: 15,
+      title: ({ me }: LongTaskNames) => (me ? `Putting together ${me}, right now` : "Putting together who you are right now"),
+      steps: () => [
+        "Reading your survey answers one by one",
+        "Finding the patterns that show up lately",
+        "Picking the strength you're using most right now",
+        "Choosing one small thing to try today",
+      ],
+    },
+    personalDeep: {
+      estimate: "1–3 minutes",
+      estimateSec: 120,
+      title: ({ me }: LongTaskNames) => (me ? `Writing a report that's ${me}'s alone` : "Writing a report that's yours alone"),
+      steps: ({ me }: LongTaskNames) => [
+        me ? `Looking at the tendencies ${me} was born with` : "Looking at the tendencies you were born with",
+        "Seeing where today's you matches it — and where it doesn't",
+        "Laying out your strengths, and what each one costs you",
+        "Finding what fills your energy and what drains it",
+        "Choosing a next step that fits you",
+      ],
+    },
+    relationship: {
+      estimate: "1–2 minutes",
+      estimateSec: 90,
+      title: ({ partner }: LongTaskNames) =>
+        partner ? `Reading your relationship with ${partner}` : "Reading the two of you",
+      steps: ({ me, partner }: LongTaskNames) => [
+        me && partner ? `Setting ${me}'s and ${partner}'s tendencies side by side` : "Setting your two sets of tendencies side by side",
+        "Finding where you click and where you miss each other",
+        "Writing how those misses may feel from each side",
+        "Choosing small things you can both try right away",
+      ],
+    },
+  },
   common: {
     close: "Close",
     creating: "Creating…",
@@ -2474,7 +2526,26 @@ export type RegionalPlanCopy = {
   cta: string;
 };
 
+export type LongTaskNames = { me: string | null; partner: string | null };
+export type LongTaskPreset = {
+  estimate: string;
+  /** Usual duration in seconds; drives the progress bar's pace. */
+  estimateSec: number;
+  title: (names: LongTaskNames) => string;
+  steps: (names: LongTaskNames) => string[];
+};
+
 export type MessageCatalog = {
+  longTask: {
+    usually: (estimate: string) => string;
+    slow: string;
+    keepOpen: string;
+    safeToLeave: string;
+    lite: LongTaskPreset;
+    liteCurrent: LongTaskPreset;
+    personalDeep: LongTaskPreset;
+    relationship: LongTaskPreset;
+  };
   common: {
     close: string;
     creating: string;

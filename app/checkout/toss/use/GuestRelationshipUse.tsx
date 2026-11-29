@@ -1,5 +1,6 @@
 "use client";
 
+import LongTaskNotice from "@/components/common/LongTaskNotice";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
@@ -445,7 +446,7 @@ export default function GuestRelationshipUse({ orderId, wantsSave }: { orderId: 
         ) : null}
 
         {state.status === "generating" ? (
-          <TossResultShell tone="progress" title={t.generateCta} body={t.generatingBody} />
+          <LongTaskNotice kind="relationship" closeHint="leave" />
         ) : null}
 
         {state.status === "generated" && state.result ? (

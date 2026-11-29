@@ -17,6 +17,7 @@ import {
   STITCH_ESSENCE_STROKE,
 } from "@/components/v2/DualAxisRadarChart";
 import { EssenceLiteReportView } from "@/components/v2/LiteReportView";
+import LongTaskNotice from "@/components/common/LongTaskNotice";
 import { useBlueprintBundle } from "@/lib/v2/blueprint/useBlueprintBundle";
 import { useEssenceLiteReport } from "@/lib/v2/lite/useLiteReport";
 import FreeBadge from "@/components/v2/FreeBadge";
@@ -104,10 +105,7 @@ function EssenceDetailContent() {
         </div>
 
         {loading && !report ? (
-          <StitchReportLoading
-            message={messages.report.analyzing}
-            hint={messages.report.analyzingHint}
-          />
+          <LongTaskNotice kind="lite" />
         ) : null}
         {error && !report ? (
           <StitchReportError

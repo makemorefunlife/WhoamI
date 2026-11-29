@@ -12,6 +12,7 @@ import {
   StitchReportLoading,
 } from "@/components/results/deep/StitchReportStatus";
 import { StitchFreeReportView } from "@/components/results/free/StitchFreeReportView";
+import LongTaskNotice from "@/components/common/LongTaskNotice";
 import { useBlueprintBundle } from "@/lib/v2/blueprint/useBlueprintBundle";
 import { useCurrentLiteReport } from "@/lib/v2/lite/useLiteReport";
 
@@ -82,10 +83,7 @@ function CurrentDetailContent() {
     <StitchSurveyShell className="stitch-survey stitch-results">
       <main className="mx-auto flex max-w-2xl flex-col gap-5 px-5 py-16">
         {loading && !report ? (
-          <StitchReportLoading
-            message={messages.report.analyzing}
-            hint={messages.report.analyzingHint}
-          />
+          <LongTaskNotice kind="liteCurrent" />
         ) : null}
         {error && !report ? (
           <StitchReportError

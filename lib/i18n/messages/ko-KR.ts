@@ -1,8 +1,60 @@
-import type { MessageCatalog } from "./en-US";
+import type { LongTaskNames, MessageCatalog } from "./en-US";
 import { subjectParticle } from "@/lib/relationship/koreanParticles";
 
 /** Minimal MVP UI catalog — Korean */
 export const messagesKoKR: MessageCatalog = {
+  longTask: {
+    usually: (estimate: string) => `보통 ${estimate} 걸려요`,
+    slow: "조금 더 걸리고 있어요. 계속 쓰는 중이에요.",
+    keepOpen: "끝날 때까지 이 화면을 열어 두세요.",
+    safeToLeave: "이 화면을 닫아도 분석은 계속돼요.",
+    lite: {
+      estimate: "10~20초",
+      estimateSec: 15,
+      title: ({ me }: LongTaskNames) => (me ? `${me} 님의 타고난 결을 읽고 있어요` : "타고난 결을 읽고 있어요"),
+      steps: ({ me }: LongTaskNames) => [
+        "생년월일에 담긴 기본 결을 살펴보고 있어요",
+        me ? `${me} 님을 한 줄로 담을 말을 고르고 있어요` : "한 줄로 담을 말을 고르고 있어요",
+        "사람을 대할 때 드러나는 모습을 정리하고 있어요",
+        "잘 맞는 환경의 힌트를 찾고 있어요",
+      ],
+    },
+    liteCurrent: {
+      estimate: "10~20초",
+      estimateSec: 15,
+      title: ({ me }: LongTaskNames) => (me ? `지금의 ${me} 님을 정리하고 있어요` : "지금의 모습을 정리하고 있어요"),
+      steps: () => [
+        "설문에 남긴 답을 하나씩 읽고 있어요",
+        "요즘 자주 보이는 패턴을 찾고 있어요",
+        "지금 가장 잘 쓰이는 강점을 고르고 있어요",
+        "오늘 해볼 수 있는 작은 행동을 정리하고 있어요",
+      ],
+    },
+    personalDeep: {
+      estimate: "1~3분",
+      estimateSec: 120,
+      title: ({ me }: LongTaskNames) => (me ? `${me} 님만의 리포트를 쓰고 있어요` : "나만의 리포트를 쓰고 있어요"),
+      steps: ({ me }: LongTaskNames) => [
+        me ? `${me} 님이 타고난 결을 살펴보고 있어요` : "타고난 결을 살펴보고 있어요",
+        me ? `지금의 ${me} 님과 어디가 닮고 어디가 다른지 보고 있어요` : "지금의 모습과 어디가 닮고 어디가 다른지 보고 있어요",
+        "강점과 함께, 그 강점이 치르게 하는 값을 정리하고 있어요",
+        "에너지가 채워지는 순간과 닳는 순간을 찾고 있어요",
+        me ? `${me} 님에게 맞는 다음 한 걸음을 고르고 있어요` : "나에게 맞는 다음 한 걸음을 고르고 있어요",
+      ],
+    },
+    relationship: {
+      estimate: "1~2분",
+      estimateSec: 90,
+      title: ({ partner }: LongTaskNames) =>
+        partner ? `${partner} 님과의 관계를 읽고 있어요` : "두 분의 관계를 읽고 있어요",
+      steps: ({ me, partner }: LongTaskNames) => [
+        me && partner ? `${me} 님과 ${partner} 님의 결을 나란히 놓고 있어요` : "두 분의 결을 나란히 놓고 있어요",
+        "두 분이 잘 맞는 순간과 엇갈리는 순간을 찾고 있어요",
+        "그 엇갈림이 서로에게 어떻게 느껴질지 풀어 쓰고 있어요",
+        "두 분이 바로 해볼 수 있는 작은 행동을 고르고 있어요",
+      ],
+    },
+  },
   common: {
     close: "닫기",
     creating: "만드는 중…",

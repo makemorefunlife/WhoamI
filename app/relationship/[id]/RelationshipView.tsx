@@ -316,6 +316,7 @@ export default function RelationshipView({
           kindLabel={messages.report.relationshipKindNames[premiumKind]}
           phase="generating"
           inProgress={premiumInProgress}
+          viewerName={viewerName}
         />
       ) : null}
 

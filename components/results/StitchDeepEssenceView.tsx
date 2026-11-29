@@ -1,5 +1,6 @@
 "use client";
 
+import LongTaskNotice from "@/components/common/LongTaskNotice";
 import { StitchReportError } from "@/components/results/deep/StitchReportStatus";
 import { DeepEssenceReport } from "@/components/results/deep/DeepEssenceReport";
 import AiAnalysisDisclaimer from "@/components/legal/AiAnalysisDisclaimer";
@@ -37,7 +38,16 @@ export default function StitchDeepEssenceView({
 }) {
   const { locale, messages } = useLocale();
 
-  if ((loading || inProgress) && !data) {
+  if (loading && !inProgress && !data) {
+    return (
+      <LongTaskNotice
+        kind="personalDeep"
+        closeHint="keep"
+      />
+    );
+  }
+
+  if (inProgress && !data) {
     return (
       <div className="stitch-hero-panel rounded-extra-large px-6 py-12 text-center space-y-2">
         <div className="mx-auto mb-4 h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
@@ -88,7 +98,13 @@ export default function StitchDeepEssenceView({
 
   return (
     <div className="relative">
-      {loading || inProgress ? (
+      {loading && !inProgress ? (
+        <LongTaskNotice
+          kind="personalDeep"
+          overlay
+          closeHint="keep"
+        />
+      ) : inProgress ? (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center rounded-extra-large bg-[#faf7f0]/85 p-6 text-center backdrop-blur-[2px] space-y-2">
           <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent" />
           <p className="text-sm font-bold text-primary">
