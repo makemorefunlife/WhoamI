@@ -1,10 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { logServerError } from "@/lib/security/safeLog";
-import {
-  fetchRelationshipReportRowsForReportId,
-  mergeRelationshipRowsFromInboundInvites,
-  mergeRelationshipRowsFromOutboundInvites,
-} from "@/lib/relationship/fetchReportsWhereParticipant";
+import { fetchRelationshipReportRowsForHub } from "@/lib/relationship/fetchReportsWhereParticipant";
 import { isRelationshipPremiumComplete } from "@/lib/relationship/isRelationshipPremiumComplete";
 import { fetchAccessiblePremiumKinds } from "@/lib/relationship/premiumAccess";
 import { viewerGroupReportIds } from "@/lib/account/profileGroup";
@@ -33,8 +29,8 @@ export async function countHubRelationshipSummary(
   if (ids.length === 1) return countForReport(supabase, reportId);
   let pending = 0;
   const doneByPartner = new Map<string, boolean>();
-  for (const id of ids) {
-    const part = await collectForReport(supabase, id);
+  const parts = await Promise.all(ids.map((id) => collectForReport(supabase, id)));
+  for (const part of parts) {
     if (!part) continue;
     pending += part.openInvites;
     for (const r of part.rows) {
@@ -55,23 +51,17 @@ async function countForReport(
   supabase: SupabaseClient,
   reportId: string,
 ): Promise<{ pending: number; completed: number }> {
-  let rows = await fetchRelationshipReportRowsForReportId(supabase, reportId);
-  rows = await mergeRelationshipRowsFromOutboundInvites(
-    supabase,
-    reportId,
-    rows,
-  );
-  rows = await mergeRelationshipRowsFromInboundInvites(
-    supabase,
-    reportId,
-    rows,
-  );
-
-  const { data: openInvites, error: invErr } = await supabase
-    .from("invites")
-    .select("id, relationship_report_id")
-    .eq("from_report_id", reportId)
-    .eq("status", "open");
+  // Same rows as the old primary + outbound-merge + inbound-merge sequence,
+  // fetched in parallel (fetchRelationshipReportRowsForHub), together with
+  // the open-invite count.
+  const [rows, { data: openInvites, error: invErr }] = await Promise.all([
+    fetchRelationshipReportRowsForHub(supabase, reportId),
+    supabase
+      .from("invites")
+      .select("id, relationship_report_id")
+      .eq("from_report_id", reportId)
+      .eq("status", "open"),
+  ]);
 
   if (invErr) {
     logServerError("hubRelationshipSummary invites:", invErr, "internal_error");
@@ -114,14 +104,14 @@ async function collectForReport(
   supabase: SupabaseClient,
   reportId: string,
 ): Promise<{ openInvites: number; rows: { partnerId: string; done: boolean }[] } | null> {
-  let rows = await fetchRelationshipReportRowsForReportId(supabase, reportId);
-  rows = await mergeRelationshipRowsFromOutboundInvites(supabase, reportId, rows);
-  rows = await mergeRelationshipRowsFromInboundInvites(supabase, reportId, rows);
-  const { data: openInvites, error: invErr } = await supabase
-    .from("invites")
-    .select("id, relationship_report_id")
-    .eq("from_report_id", reportId)
-    .eq("status", "open");
+  const [rows, { data: openInvites, error: invErr }] = await Promise.all([
+    fetchRelationshipReportRowsForHub(supabase, reportId),
+    supabase
+      .from("invites")
+      .select("id, relationship_report_id")
+      .eq("from_report_id", reportId)
+      .eq("status", "open"),
+  ]);
   if (invErr) {
     logServerError("hubRelationshipSummary invites:", invErr, "internal_error");
     return null;

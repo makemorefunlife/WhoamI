@@ -1,7 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { countHubRelationshipSummary } from "@/lib/relationship/hubRelationshipSummary";
 import { isReportPremium } from "@/lib/report/isReportPremium";
-import { isV2SurveyCompleteForReport } from "@/lib/v2/survey/dbCompletion";
 import { resolveCanonicalReport } from "@/lib/home/resolveCanonicalReport";
 
 export type HomeResumeSessionStatus =
@@ -56,11 +55,12 @@ export async function buildHomeResume(
   clerkUserId: string,
   reportIdHint?: string,
 ): Promise<HomeResumePayload> {
-  const { report, invalidHint } = await resolveCanonicalReport(
+  const resolved = await resolveCanonicalReport(
     supabase,
     clerkUserId,
     reportIdHint,
   );
+  const { report, invalidHint } = resolved;
 
   if (!report) {
     const empty = {
@@ -81,11 +81,14 @@ export async function buildHomeResume(
     return { ...empty, ctaBranch: resolveHomeCtaBranch(empty) };
   }
 
-  const surveyCompleted = await isV2SurveyCompleteForReport(supabase, report.id);
+  // resolveCanonicalReport already scored the picked report (survey
+  // completion, and the hub summary for a completed one) -- reuse it instead
+  // of querying the same rows a second time.
+  const surveyCompleted = resolved.surveyCompleted;
   const name = report.name?.trim() ?? null;
 
   const relationshipSummary = surveyCompleted
-    ? await countHubRelationshipSummary(supabase, report.id)
+    ? (resolved.relationshipSummary ?? (await countHubRelationshipSummary(supabase, report.id)))
     : { pending: 0, completed: 0 };
 
   const sessionStatus: HomeResumeSessionStatus = surveyCompleted

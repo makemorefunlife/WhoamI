@@ -123,21 +123,48 @@ export async function GET(req: Request) {
     const partnerId =
       rr.report_id_a === viewerReportId ? rr.report_id_b : rr.report_id_a;
 
-    const [{ data: rawRepA }, { data: rawRepB }] = await Promise.all([
-      supabase
+    // Everything below up to the response is independent once access is
+    // checked, so it is fetched concurrently instead of one call after
+    // another (each sequential hop was a separate DB / Clerk round trip).
+    const fetchParticipant = async (reportId: string) => {
+      const { data } = await supabase
         .from("reports")
         .select("id,name,birth_date,birth_time,birth_place,clerk_user_id,report_type,survey_answers")
-        .eq("id", rr.report_id_a)
-        .maybeSingle(),
-      supabase
-        .from("reports")
-        .select("id,name,birth_date,birth_time,birth_place,clerk_user_id,report_type,survey_answers")
-        .eq("id", rr.report_id_b)
-        .maybeSingle(),
-    ]);
-    // Grouped self report -> the main report's saved birth details.
-    const repA = rawRepA ? await withProfileBirth(supabase, rawRepA) : rawRepA;
-    const repB = rawRepB ? await withProfileBirth(supabase, rawRepB) : rawRepB;
+        .eq("id", reportId)
+        .maybeSingle();
+      // Grouped self report -> the main report's saved birth details.
+      return data ? await withProfileBirth(supabase, data) : data;
+    };
+    const repAPromise = fetchParticipant(rr.report_id_a);
+    const repBPromise = fetchParticipant(rr.report_id_b);
+    const partnerClerkNamePromise = (viewerReportId === rr.report_id_a ? repBPromise : repAPromise).then(
+      (p) =>
+        p?.report_type === "partner_manual"
+          ? ({} as Awaited<ReturnType<typeof resolveClerkDisplayNamesByUserId>>)
+          : resolveClerkDisplayNamesByUserId([p?.clerk_user_id]),
+    );
+    const legacyByKind = (rr.result_premium_by_kind ?? {}) as ResultPremiumByKind;
+    const [repA, repB, basicLocaleRow, { access }, favorited, clerkUser, partnerClerkNameById] =
+      await Promise.all([
+        repAPromise,
+        repBPromise,
+        readBasicResultForLocale(supabase, relationshipReportId, locale),
+        // Only what THIS viewer may read (premiumAccess.ts): own report, an
+        // actively shared report of the partner, or the legacy row. Nothing
+        // else reaches the response -- no body, no summary.
+        loadPremiumAccess(supabase, {
+          relationshipReportId,
+          viewerReportId,
+          partnerReportId: partnerId,
+          viewerClerkUserId: userId ?? null,
+          locale,
+          legacyByKind,
+          withPayload: true,
+        }),
+        isRelationshipFavorite(supabase, viewerReportId, relationshipReportId),
+        userId ? currentUser() : Promise.resolve(null),
+        partnerClerkNamePromise,
+      ]);
 
     const viewer =
       viewerReportId === rr.report_id_a ? repA : repB;
@@ -149,7 +176,7 @@ export async function GET(req: Request) {
     // offers to create one in this language instead.
     const basicPick = pickBasicForLocale({
       original: rr.result_basic,
-      localeRow: await readBasicResultForLocale(supabase, relationshipReportId, locale),
+      localeRow: basicLocaleRow,
       locale,
     });
     const basic = (basicPick.kind === "locale_row" || basicPick.kind === "original" ? basicPick.result : null) as {
@@ -171,19 +198,6 @@ export async function GET(req: Request) {
     const storedKind = parseRelationshipKind(rr.relationship_kind);
     const activeKind = kindParam ? relationshipKind : storedKind;
 
-    // Only what THIS viewer may read (premiumAccess.ts): own report, an
-    // actively shared report of the partner, or the legacy row. Nothing else
-    // reaches the response -- no body, no summary.
-    const legacyByKind = (rr.result_premium_by_kind ?? {}) as ResultPremiumByKind;
-    const { access } = await loadPremiumAccess(supabase, {
-      relationshipReportId,
-      viewerReportId,
-      partnerReportId: partnerId,
-      viewerClerkUserId: userId ?? null,
-      locale,
-      legacyByKind,
-      withPayload: true,
-    });
     const chosenSource = {} as Record<RelationshipKind, PremiumSource | null>;
     for (const k of RELATIONSHIP_KINDS) {
       chosenSource[k] = pickPremiumSource(access[k], k === activeKind ? requestedSource : null);
@@ -201,13 +215,6 @@ export async function GET(req: Request) {
       { partnerReportName: partner?.name },
     );
 
-    const favorited = await isRelationshipFavorite(
-      supabase,
-      viewerReportId,
-      relationshipReportId,
-    );
-
-    const clerkUser = userId ? await currentUser() : null;
     const viewerIsReportA = viewerReportId === rr.report_id_a;
     // Locale-aware fallbacks (mirrors analyze/premium/route.ts's labelA/labelB
     // resolution) -- without an explicit `fallback`, resolveViewerDisplayName
@@ -224,9 +231,6 @@ export async function GET(req: Request) {
       locale,
     });
     const partnerIsManual = partner?.report_type === "partner_manual";
-    const partnerClerkNameById = partnerIsManual
-      ? {}
-      : await resolveClerkDisplayNamesByUserId([partner?.clerk_user_id]);
     const partnerName = resolveOtherDisplayName({
       isManualPartner: partnerIsManual,
       reportName: partner?.name,

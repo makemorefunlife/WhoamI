@@ -114,6 +114,15 @@ async function fetchGroupedInto(
   );
 }
 
+export type CanonicalReportResult = {
+  report: CanonicalReportRow | null;
+  invalidHint: boolean;
+  /** Survey completion of `report`, already computed while picking it. */
+  surveyCompleted: boolean;
+  /** Hub summary of `report` when it was computed while picking it (completed survey only). */
+  relationshipSummary: { pending: number; completed: number } | null;
+};
+
 /**
  * 로그인 사용자의 대표 report — 본인 소유 행만 후보.
  * orphan/guest claim 없음.
@@ -122,14 +131,22 @@ export async function resolveCanonicalReport(
   supabase: SupabaseClient,
   clerkUserId: string,
   reportIdHint?: string,
-): Promise<{ report: CanonicalReportRow | null; invalidHint: boolean }> {
+): Promise<CanonicalReportResult> {
   let invalidHint = false;
-  const ownedAll = await fetchOwnedReports(supabase, clerkUserId);
-  // Grouped self reports (lib/account/profileGroup.ts) are never the main
-  // report: they are shown through the report they are grouped into, and a
-  // hint pointing at one means its main report. Accounts without grouping:
-  // empty map, unchanged behavior.
-  const groupedInto = await fetchGroupedInto(supabase, clerkUserId);
+  // The owned list, the grouping map and the hint row are independent
+  // lookups -- fetched together instead of one after another. The hint row
+  // is fetched for the raw hint; if the hint turns out to be a grouped
+  // report, its main report is fetched afterwards (rare).
+  const rawHint = reportIdHint;
+  const [ownedAll, groupedInto, rawHintRow] = await Promise.all([
+    fetchOwnedReports(supabase, clerkUserId),
+    // Grouped self reports (lib/account/profileGroup.ts) are never the main
+    // report: they are shown through the report they are grouped into, and a
+    // hint pointing at one means its main report. Accounts without grouping:
+    // empty map, unchanged behavior.
+    fetchGroupedInto(supabase, clerkUserId),
+    rawHint ? fetchReportById(supabase, rawHint) : Promise.resolve(null),
+  ]);
   const owned = ownedAll.filter((r) => !groupedInto.has(r.id));
   if (reportIdHint && groupedInto.has(reportIdHint)) {
     reportIdHint = groupedInto.get(reportIdHint);
@@ -137,7 +154,8 @@ export async function resolveCanonicalReport(
 
   let hintReport: CanonicalReportRow | null = null;
   if (reportIdHint) {
-    hintReport = await fetchReportById(supabase, reportIdHint);
+    hintReport =
+      reportIdHint === rawHint ? rawHintRow : await fetchReportById(supabase, reportIdHint);
     if (!hintReport) {
       invalidHint = true;
     } else if (hintReport.clerk_user_id !== clerkUserId) {
@@ -159,7 +177,7 @@ export async function resolveCanonicalReport(
 
   const candidates = [...candidateMap.values()];
   if (candidates.length === 0) {
-    return { report: null, invalidHint };
+    return { report: null, invalidHint, surveyCompleted: false, relationshipSummary: null };
   }
 
   const scored = await Promise.all(
@@ -202,7 +220,8 @@ export async function resolveCanonicalReport(
       return sortByNewest(a.report, b.report);
     });
 
-    const pick = withRelationships[0]!.report;
+    const best = withRelationships[0]!;
+    const pick = best.report;
     if (
       reportIdHint &&
       reportIdHint !== pick.id &&
@@ -210,11 +229,13 @@ export async function resolveCanonicalReport(
     ) {
       invalidHint = true;
     }
-    return { report: pick, invalidHint };
+    return { report: pick, invalidHint, surveyCompleted: true, relationshipSummary: best.summary };
   }
 
+  // No candidate has a completed survey, so whichever report is picked below
+  // is known to be incomplete (it was scored above).
   if (hintReport && !invalidHint) {
-    return { report: hintReport, invalidHint: false };
+    return { report: hintReport, invalidHint: false, surveyCompleted: false, relationshipSummary: null };
   }
 
   const latestOwned = [...owned].sort(sortByNewest)[0] ?? null;
@@ -222,8 +243,8 @@ export async function resolveCanonicalReport(
     if (reportIdHint && reportIdHint !== latestOwned.id) {
       invalidHint = true;
     }
-    return { report: latestOwned, invalidHint };
+    return { report: latestOwned, invalidHint, surveyCompleted: false, relationshipSummary: null };
   }
 
-  return { report: null, invalidHint };
+  return { report: null, invalidHint, surveyCompleted: false, relationshipSummary: null };
 }

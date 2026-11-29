@@ -48,7 +48,7 @@ export async function POST(req: Request) {
             language,
           }),
         },
-      ]);
+      ], { cacheKind: "current_self_lite" });
       report.report_type = "current_self_lite";
       report.language = language;
     } catch (e) {

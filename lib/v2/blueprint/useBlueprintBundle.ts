@@ -48,12 +48,18 @@ export function useBlueprintBundle(reportId: string, enabled: boolean) {
     setLoading(true);
 
     void (async () => {
+      // The survey hydrate and the birth sync are independent requests --
+      // start both at once instead of waiting for one before the other (each
+      // is a full browser -> server round trip).
       let survey = readSurveyV2Session(reportId);
+      const syncedPromise = syncBirthSessionFromDb(reportId);
       if (!survey) {
         await hydrateSurveySession(reportId);
         survey = readSurveyV2Session(reportId);
       }
       if (!survey && surveyRequired) {
+        // Settle the already-started request quietly before leaving.
+        void syncedPromise.catch(() => undefined);
         if (!cancelled) {
           setBundle(null);
           setLoading(false);
@@ -61,7 +67,7 @@ export function useBlueprintBundle(reportId: string, enabled: boolean) {
         return;
       }
 
-      const synced = await syncBirthSessionFromDb(reportId);
+      const synced = await syncedPromise;
       const birth = synced.birth;
       const source = synced.source ?? (birth ? "session" : null);
 
