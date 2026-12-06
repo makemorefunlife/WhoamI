@@ -43,10 +43,10 @@ import type { Locale } from "@/lib/i18n/locale";
  *   any other advertising/audience-sharing tag is EVER added to this GTM
  *   container in the future, this Privacy Policy's Sections 3, 5, 6 and
  *   10, the Do Not Sell or Share page (lib/i18n/messages/*.ts
- *   `doNotSellPage`), and the cookie banner's actual opt-out behavior
- *   (components/legal/CookieBanner.tsx currently only records a
- *   localStorage preference -- it does not gate GTM from loading) all need
- *   to be revisited together, in that order, before the new tag goes live.
+ *   `doNotSellPage`), and a real consent/opt-out mechanism that actually
+ *   gates the tag (none exists today; the old cookie banner, removed
+ *   2026-12-06, never gated GTM) all need to be revisited together, in
+ *   that order, before the new tag goes live.
  *   Do not add such a tag without updating this document first.
  * - Decision Journal (lib/decision/session.ts -> lib/v2/storage/
  *   localPersist.ts) is stored ONLY in the browser's localStorage. No API

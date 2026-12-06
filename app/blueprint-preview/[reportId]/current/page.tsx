@@ -13,6 +13,7 @@ import {
 } from "@/components/results/deep/StitchReportStatus";
 import { StitchFreeReportView } from "@/components/results/free/StitchFreeReportView";
 import LongTaskNotice from "@/components/common/LongTaskNotice";
+import { PwaFloatingBanner } from "@/components/account/InstallAppButton";
 import { useBlueprintBundle } from "@/lib/v2/blueprint/useBlueprintBundle";
 import { useCurrentLiteReport } from "@/lib/v2/lite/useLiteReport";
 
@@ -92,6 +93,7 @@ function CurrentDetailContent() {
             retryLabel={messages.report.chrome.retry}
           />
         ) : null}
+        {report ? <PwaFloatingBanner /> : null}
         {report ? (
           <StitchFreeReportView
             reportId={reportId}

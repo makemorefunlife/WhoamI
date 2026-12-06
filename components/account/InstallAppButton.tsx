@@ -270,6 +270,12 @@ export function InstallAppGuideModal({
  * ① Mobile Floating Smart Banner
  * Fixed at the bottom of the mobile viewport, hidden in standalone mode or when dismissed within 24 hours.
  */
+/**
+ * 2026-12-06: no longer mounted site-wide (StitchAppChrome). The free
+ * Blueprint result pages render it once the result is on screen -- people
+ * install after they have something worth coming back to. A dismiss hides
+ * it for 7 days instead of 1.
+ */
 export function PwaFloatingBanner() {
   const { locale } = useLocale();
   const isKr = locale === "ko-KR";
@@ -293,7 +299,7 @@ export function PwaFloatingBanner() {
   if (!visible || isStandalone) return null;
 
   const handleDismiss = () => {
-    localStorage.setItem(DISMISS_KEY, String(Date.now() + 24 * 60 * 60 * 1000));
+    localStorage.setItem(DISMISS_KEY, String(Date.now() + 7 * 24 * 60 * 60 * 1000));
     setVisible(false);
   };
 
@@ -311,7 +317,7 @@ export function PwaFloatingBanner() {
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#3A8F6E]/40 bg-[#1A3328] p-3.5 shadow-2xl backdrop-blur-lg text-[#FFFDF8]">
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold leading-tight text-[#FFFDF8]">
-              {isKr ? "홈 화면에 추가하고 앱처럼 더 빠르게 이용해 보세요" : "Add to home screen and use faster like an app"}
+              {isKr ? "결과를 언제든 다시 볼 수 있게 홈 화면에 추가해 두세요" : "Add to your home screen to come back to your results anytime"}
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">

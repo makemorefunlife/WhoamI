@@ -18,6 +18,7 @@ import {
 } from "@/components/v2/DualAxisRadarChart";
 import { EssenceLiteReportView } from "@/components/v2/LiteReportView";
 import LongTaskNotice from "@/components/common/LongTaskNotice";
+import { PwaFloatingBanner } from "@/components/account/InstallAppButton";
 import { useBlueprintBundle } from "@/lib/v2/blueprint/useBlueprintBundle";
 import { useEssenceLiteReport } from "@/lib/v2/lite/useLiteReport";
 import FreeBadge from "@/components/v2/FreeBadge";
@@ -122,6 +123,7 @@ function EssenceDetailContent() {
             />
           </div>
         ) : null}
+        {report ? <PwaFloatingBanner /> : null}
 
         <div className="space-y-2 border-t border-outline-variant/40 pt-5">
           <p className="text-center text-xs font-semibold tracking-wide text-on-surface-variant">

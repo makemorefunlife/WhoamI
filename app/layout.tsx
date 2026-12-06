@@ -79,10 +79,12 @@ const notoSerifKr = Noto_Serif_KR({
  * fact. INTERNAL COMPLIANCE NOTE: if Meta Pixel, Google Ads remarketing,
  * or any other advertising/audience-sharing tag is EVER added to this GTM
  * container, update the Privacy Policy and the Do Not Sell or Share page
- * FIRST, and revisit components/legal/CookieBanner.tsx's actual opt-out
- * behavior (it currently only records a localStorage preference -- it
- * does not gate this script from loading at all) before shipping the new
- * tag. Do not add such a tag without doing this.
+ * FIRST, and build a real consent mechanism before shipping the new tag:
+ * ko-KR needs a separate opt-in (signup checkbox) before the tag loads;
+ * en-US needs an opt-out ("Your Privacy Choices" link + honoring GPC).
+ * The old en-US cookie banner was removed 2026-12-06 -- it only recorded
+ * a localStorage choice and never gated this script. Do not add such a
+ * tag without doing this.
  */
 const GTM_ID = "GTM-M8ZQ6BJD";
 
