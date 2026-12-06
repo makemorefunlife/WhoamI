@@ -3494,6 +3494,9 @@ export type MessageCatalog = {
     heroBody1: string;
     heroBody2: string;
     heroCtaText: string;
+    /** ko-KR hero: two direct buttons (personal / relationship). Empty = single start button. */
+    heroCtaPersonal?: string;
+    heroCtaRelationship?: string;
     philosophyEyebrow: string;
     philosophyHeadline: string;
     philosophySubheadline: string;

@@ -60,7 +60,9 @@ function VerticalConnector() {
 }
 
 export default function StitchJourneySection({ reportId }: { reportId: string }) {
-  const { messages } = useLocale();
+  const { locale, messages } = useLocale();
+  // 2026-12-06: no arrow on step buttons (any locale); ko-KR "Step 01" without tracked-out caps.
+  const isKo = locale === "ko-KR";
 
   // CTA destinations are unchanged from the previous card layout.
   const steps: HowItWorksStepData[] = [
@@ -107,7 +109,13 @@ export default function StitchJourneySection({ reportId }: { reportId: string })
             <li className="flex flex-col items-center text-center lg:px-3">
               {/* STEP badge + connector to next step (desktop) */}
               <div className="relative flex w-full justify-center">
-                <span className="inline-flex h-10 items-center justify-center rounded-full bg-accent-emerald-soft/60 px-5 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+                <span
+                  className={
+                    isKo
+                      ? "inline-flex h-10 items-center justify-center rounded-full bg-accent-emerald-soft/60 px-5 text-sm font-semibold text-primary"
+                      : "inline-flex h-10 items-center justify-center rounded-full bg-accent-emerald-soft/60 px-5 text-xs font-semibold uppercase tracking-[0.18em] text-primary"
+                  }
+                >
                   Step {step.stepNumber}
                 </span>
                 {!isLast ? <HorizontalConnector /> : null}
@@ -139,9 +147,6 @@ export default function StitchJourneySection({ reportId }: { reportId: string })
                     className="group mt-6 inline-flex w-full max-w-xs items-center justify-center gap-2 rounded-xl border border-primary/80 bg-transparent px-5 py-3 text-sm font-medium text-primary transition-colors duration-200 hover:bg-primary hover:text-on-primary lg:max-w-[15rem]"
                   >
                     <span>{step.ctaLabel}</span>
-                    <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-1">
-                      →
-                    </span>
                   </LocaleLink>
                 ) : null}
               </div>

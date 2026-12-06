@@ -25,11 +25,22 @@ import StitchJourneySection from "@/components/landing/stitch/StitchJourneySecti
 
 const EYEBROW_CLASS =
   "mb-4 inline-block text-xs font-semibold uppercase tracking-[0.2em] text-accent-emerald";
+/** ko-KR (2026-12-06): labels in sentence case ("How it works"), not tracked-out caps. */
+const EYEBROW_CLASS_KO = "mb-3 inline-block text-sm font-semibold text-accent-emerald";
+
+/** "HOW IT WORKS" -> "How it works" */
+function toSentenceCase(label: string): string {
+  const lower = label.toLowerCase();
+  return lower.charAt(0).toUpperCase() + lower.slice(1);
+}
 
 type Props = {
   resumeLoading: boolean;
   creatingReport: boolean;
   onOpenStartChoice: () => void;
+  /** ko-KR hero: two direct buttons instead of the start chooser. */
+  onStartPersonal?: () => void;
+  onStartRelationship?: () => void;
 };
 
 function renderFormattedText(text?: string, highlightSubstr?: string) {
@@ -71,6 +82,8 @@ export default function StitchLandingPage({
   resumeLoading,
   creatingReport,
   onOpenStartChoice,
+  onStartPersonal,
+  onStartRelationship,
 }: Props) {
   const router = useRouter();
   const mainRef = useStitchScrollReveal();
@@ -82,6 +95,13 @@ export default function StitchLandingPage({
   useEffect(() => {
     setStoredReportId(readStoredReportId());
   }, []);
+
+  const isKo = locale === "ko-KR";
+  const eyebrowClass = isKo ? EYEBROW_CLASS_KO : EYEBROW_CLASS;
+  const label = (text: string) => (isKo ? toSentenceCase(text) : text);
+  /** Small caps-style labels inside cards: plain sentence case on ko-KR. */
+  const smallLabelClass = (base: string) =>
+    isKo ? base.replace("uppercase", "").replace(/tracking-\[[^\]]+\]/, "") : base;
 
   const reportId = hydrated
     ? sessionReportId?.trim() || storedReportId
@@ -154,7 +174,7 @@ export default function StitchLandingPage({
                 <div className="mb-4 flex justify-center">
                   <Logo size={42} href={localize("/")} priority />
                 </div>
-                <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-primary">
+                <p className={isKo ? "mb-3 text-sm font-bold text-primary" : "mb-3 text-xs font-bold uppercase tracking-[0.2em] text-primary"}>
                   Aha It&apos;s me!
                 </p>
                 {/* 메인 타이틀 (H1): heroTitle을 굵고 크게, heroSubtitle을 보조 카피로 아래에 배치 */}
@@ -179,6 +199,8 @@ export default function StitchLandingPage({
                   resumeLoading={resumeLoading}
                   creatingReport={creatingReport}
                   onOpenStartChoice={onOpenStartChoice}
+                  onStartPersonal={onStartPersonal}
+                  onStartRelationship={onStartRelationship}
                 />
               </div>
             </div>
@@ -192,8 +214,8 @@ export default function StitchLandingPage({
           className="scroll-mt-20 mt-stack-lg md:mt-section-gap text-left"
         >
           <div className="mb-6 text-left">
-            <span className={EYEBROW_CLASS}>
-              {messages.landing.frameworkEyebrow || "HOW IT WORKS"}
+            <span className={eyebrowClass}>
+              {label(messages.landing.frameworkEyebrow || "HOW IT WORKS")}
             </span>
             <h2 className="stitch-headline text-3xl font-bold leading-tight text-primary md:text-4xl text-left">
               {messages.landing.journeyTitle}
@@ -226,8 +248,8 @@ export default function StitchLandingPage({
               <div className="order-2 lg:order-1">
                 <div className="grid gap-8 sm:grid-cols-2">
                   <div className="border-t-2 border-accent-rose/70 pt-5">
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-rose">
-                      {messages.landing.personalInnateEyebrow || "NATURAL"}
+                    <p className={smallLabelClass("text-xs font-semibold uppercase tracking-[0.16em] text-accent-rose")}>
+                      {label(messages.landing.personalInnateEyebrow || "NATURAL")}
                     </p>
                     <h4 className="mt-2 text-xl font-semibold text-primary">
                       {messages.landing.personalInnateTitle}
@@ -242,8 +264,8 @@ export default function StitchLandingPage({
                     </div>
                   </div>
                   <div className="border-t-2 border-accent-emerald/70 pt-5">
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-emerald">
-                      {messages.landing.personalCurrentEyebrow || "CURRENT"}
+                    <p className={smallLabelClass("text-xs font-semibold uppercase tracking-[0.16em] text-accent-emerald")}>
+                      {label(messages.landing.personalCurrentEyebrow || "CURRENT")}
                     </p>
                     <h4 className="mt-2 text-xl font-semibold text-primary">
                       {messages.landing.personalCurrentTitle}
@@ -259,7 +281,7 @@ export default function StitchLandingPage({
                   </div>
                 </div>
                 <div className="mt-8 rounded-extra-large border border-accent-emerald/30 bg-secondary-container/60 p-6">
-                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-emerald">
+                  <p className={smallLabelClass("text-xs font-semibold uppercase tracking-[0.16em] text-accent-emerald")}>
                     {messages.landing.personalGapLabel}
                   </p>
                   <p className="mt-3 text-sm sm:text-base leading-relaxed text-on-surface-variant whitespace-pre-line">
@@ -283,9 +305,6 @@ export default function StitchLandingPage({
             <div className="mt-10 flex justify-end">
               <LocaleLink href={blueprintPath(reportId)} className="stitch-cta-primary group">
                 {messages.landing.personalCta}
-                <span aria-hidden className="ml-2 transition-transform duration-200 group-hover:translate-x-1">
-                  →
-                </span>
               </LocaleLink>
             </div>
           </div>
@@ -297,8 +316,8 @@ export default function StitchLandingPage({
           className="mt-stack-lg md:mt-section-gap text-left"
         >
           <div className="mb-6 text-left">
-            <span className={EYEBROW_CLASS}>
-              {messages.landing.philosophyEyebrow || "BRAND PHILOSOPHY"}
+            <span className={eyebrowClass}>
+              {label(messages.landing.philosophyEyebrow || "BRAND PHILOSOPHY")}
             </span>
             <h2 className="stitch-headline text-3xl font-bold leading-tight text-primary md:text-4xl text-left whitespace-pre-line">
               {messages.landing.philosophyHeadline}
@@ -343,7 +362,7 @@ export default function StitchLandingPage({
           className="mt-stack-lg md:mt-section-gap"
         >
           <div className="mb-12">
-            <span className={EYEBROW_CLASS}>Relationship Reports</span>
+            <span className={eyebrowClass}>Relationship reports</span>
             <h3 className="stitch-headline text-3xl leading-tight font-normal md:text-4xl">
               {messages.landing.reportsHeadline}
             </h3>
@@ -364,8 +383,8 @@ export default function StitchLandingPage({
                       className="object-contain"
                     />
                   </div>
-                  <p className="pr-20 text-xs font-semibold uppercase tracking-[0.16em] text-accent-emerald sm:pr-24">
-                    {eyebrow}
+                  <p className={smallLabelClass("pr-20 text-xs font-semibold uppercase tracking-[0.16em] text-accent-emerald sm:pr-24")}>
+                    {label(eyebrow)}
                   </p>
                   <h4 className="mt-3 pr-20 text-2xl font-semibold text-primary sm:pr-24">
                     {title}
@@ -376,17 +395,17 @@ export default function StitchLandingPage({
                 </div>
                 <LocaleLink
                   href={relationHubPath(reportId)}
-                  className="mt-8 inline-flex w-fit items-center gap-2 rounded-full border border-accent-emerald/50 px-5 py-2.5 text-xs font-medium text-primary transition-colors hover:bg-accent-emerald hover:text-on-primary"
+                  className="mt-8 inline-flex w-fit items-center gap-2 rounded-full border border-accent-emerald/50 px-5 py-2.5 text-xs font-medium text-primary transition-colors hover:border-primary hover:bg-primary hover:text-on-primary"
                 >
-                  {messages.landing.reportsCtaLabel} <span aria-hidden>→</span>
+                  {messages.landing.reportsCtaLabel}
                 </LocaleLink>
               </div>
             ))}
 
             <div className="flex flex-col justify-between rounded-extra-extra-large border border-primary bg-primary p-8 text-on-primary shadow-sm">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-on-primary/70">
-                  Start Now
+                <p className={smallLabelClass("text-xs font-semibold uppercase tracking-[0.16em] text-on-primary/70")}>
+                  {isKo ? "Start now" : "Start Now"}
                 </p>
                 <h4 className="mt-3 text-2xl font-semibold">
                   {messages.landing.reportsStartTitle}
@@ -399,7 +418,7 @@ export default function StitchLandingPage({
                 href={relationHubPath(reportId)}
                 className="mt-8 inline-flex w-fit items-center gap-2 rounded-full border border-on-primary/60 px-5 py-2.5 text-sm font-medium transition-colors hover:bg-on-primary hover:text-primary"
               >
-                {messages.landing.reportsStartCta} <span aria-hidden>→</span>
+                {messages.landing.reportsStartCta}
               </LocaleLink>
             </div>
           </div>
@@ -411,8 +430,8 @@ export default function StitchLandingPage({
           className="mt-stack-lg md:mt-section-gap text-left"
         >
           <div className="mb-6 text-left">
-            <span className={EYEBROW_CLASS}>
-              {messages.landing.relBridgeEyebrow || "FROM ME TO US"}
+            <span className={eyebrowClass}>
+              {label(messages.landing.relBridgeEyebrow || "FROM ME TO US")}
             </span>
             <h2 className="stitch-headline whitespace-pre-line text-3xl font-bold leading-tight text-primary md:text-4xl text-left">
               {messages.landing.relBridgeHeadline}
@@ -450,8 +469,8 @@ export default function StitchLandingPage({
           className="mt-stack-lg md:mt-section-gap text-left"
         >
           <div className="mb-6 text-left">
-            <span className={EYEBROW_CLASS}>
-              {messages.landing.journalEyebrow || "DECISION JOURNAL"}
+            <span className={eyebrowClass}>
+              {label(messages.landing.journalEyebrow || "DECISION JOURNAL")}
             </span>
             <h2 className="stitch-headline whitespace-pre-line text-3xl font-bold leading-tight text-primary md:text-4xl text-left">
               {messages.landing.journalHeadline}
@@ -473,9 +492,6 @@ export default function StitchLandingPage({
               </p>
               <LocaleLink href={DECISION_HUB_PATH} className="stitch-cta-primary shrink-0 self-end sm:self-center group">
                 {messages.landing.journalCta}
-                <span aria-hidden className="ml-2 transition-transform duration-200 group-hover:translate-x-1">
-                  →
-                </span>
               </LocaleLink>
             </div>
           </div>

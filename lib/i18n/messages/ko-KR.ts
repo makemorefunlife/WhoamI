@@ -1260,6 +1260,8 @@ export const messagesKoKR: MessageCatalog = {
     heroBody2:
       "Aha It's me!는 고유한 패턴을 읽어 마찰은 줄이고 강점은 살리며, 중요한 순간 가장 나다운 결정을 내리도록 돕습니다.",
     heroCtaText: "시작하기",
+    heroCtaPersonal: "내 성향 3분 안에 보기",
+    heroCtaRelationship: "우리 관계 알아보기",
     philosophyEyebrow: "BRAND PHILOSOPHY",
     philosophyHeadline: "나를 바꾸는 것보다,\n나에게 맞는 방법을 찾는 것.",
     philosophySubheadline:

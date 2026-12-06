@@ -1009,6 +1009,11 @@ export default function HomeContent() {
         resumeLoading={(isSignedIn ?? false) && resume.loading}
         creatingReport={creatingReport}
         onOpenStartChoice={openStartChoice}
+        onStartPersonal={() => {
+          if (isSignedIn) void safeNavigate("blueprint");
+          else void startFreeSurvey();
+        }}
+        onStartRelationship={() => void safeNavigate("relationships")}
       />
 
       <StartChoiceModal
