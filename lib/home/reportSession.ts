@@ -196,9 +196,8 @@ export async function loadReportSession(
       return session;
     }
 
-    const empty = emptySession();
-    sessionCache = { key: cacheKey, at: Date.now(), session: empty };
-    return empty;
+    // Resume failed and there is no hint: don't cache, so the next call retries.
+    return { ...emptySession(), source: "failed" };
   })();
 
   inFlight.set(cacheKey, work);

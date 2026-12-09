@@ -88,6 +88,8 @@ export default function RelationHubDashboard() {
     reportId: hubReportId,
     ready: reportIdReady,
     recovering,
+    lookupFailed,
+    retry: retryReportLookup,
   } = useClientReportId({
     urlHint: urlMyReportHint,
     logContext: "relationships-hub",
@@ -261,6 +263,8 @@ export default function RelationHubDashboard() {
 
   useEffect(() => {
     if (!reportIdReady || recovering || isSignedIn === undefined) return;
+    // A failed lookup is not "no profile": the notice below handles it.
+    if (lookupFailed) return;
     if (!isSignedIn) {
       setReadiness({ status: "signed_out" });
       return;
@@ -293,7 +297,7 @@ export default function RelationHubDashboard() {
     return () => {
       cancelled = true;
     };
-  }, [reportIdReady, recovering, isSignedIn, hubReportId, locale]);
+  }, [reportIdReady, recovering, isSignedIn, hubReportId, locale, lookupFailed]);
 
   /** Opens the add-friend sheet, or the guide for what's missing first. */
   const requestAddFriend = useCallback(() => {
@@ -899,7 +903,35 @@ export default function RelationHubDashboard() {
         ) : (
           <FadeInContent>
             <div className="space-y-8">
-              {readiness.status !== "ready" && readiness.status !== "loading" ? (
+              {isSignedIn && !lookupFailed && (!reportIdReady || recovering || readiness.status === "loading") ? (
+                <section
+                  role="status"
+                  aria-live="polite"
+                  className="stitch-hero-panel flex items-center gap-3 rounded-extra-large p-5 text-left"
+                >
+                  <span
+                    aria-hidden
+                    className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-secondary/30 border-t-secondary"
+                  />
+                  <p className="text-sm text-on-surface-variant">{messages.hub.profileCheckingBody}</p>
+                </section>
+              ) : lookupFailed ? (
+                <section role="alert" className="stitch-hero-panel rounded-extra-large p-6 text-left">
+                  <h2 className="stitch-headline text-xl leading-snug text-primary">
+                    {messages.hub.profileLookupFailedTitle}
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
+                    {messages.hub.profileLookupFailedBody}
+                  </p>
+                  <button
+                    type="button"
+                    className="stitch-cta-primary mt-5 w-full"
+                    onClick={retryReportLookup}
+                  >
+                    {messages.hub.profileLookupFailedRetry}
+                  </button>
+                </section>
+              ) : readiness.status !== "ready" && readiness.status !== "loading" ? (
                 <section className="stitch-hero-panel rounded-extra-large p-6">
                   <FriendAddGateContent
                     readiness={readiness}

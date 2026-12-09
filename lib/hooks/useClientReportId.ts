@@ -1,7 +1,7 @@
 "use client";
 
 import { useAuth } from "@clerk/nextjs";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { loadReportSession } from "@/lib/home/reportSession";
 import { readStoredReportId } from "@/lib/stitch/hubPaths";
 
@@ -24,10 +24,16 @@ export function useClientReportId({
   recoverFromServer = true,
   logContext = "client-report-id",
 }: UseClientReportIdOptions = {}) {
-  const { isLoaded, isSignedIn } = useAuth();
+  const { isLoaded, isSignedIn, getToken } = useAuth();
   const [reportId, setReportId] = useState("");
   const [ready, setReady] = useState(false);
   const [recovering, setRecovering] = useState(false);
+  /** Signed in, but the profile lookup itself failed (not "no profile"). */
+  const [lookupFailed, setLookupFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  // Ref so a new getToken identity never re-runs the lookup effect.
+  const getTokenRef = useRef(getToken);
+  getTokenRef.current = getToken;
 
   useEffect(() => {
     let cancelled = false;
@@ -41,18 +47,35 @@ export function useClientReportId({
 
       if (recoverFromServer && isSignedIn) {
         if (!cancelled) setRecovering(true);
-        const session = await loadReportSession({
+        let session = await loadReportSession({
           urlHint: effectiveHint,
           context: logContext,
           hydrate: false,
           // URL 힌트가 있으면 캐시를 우회해 canonical 재확정
           forceRefresh: Boolean(hint),
         });
+        // Lookup failed while signed in: usually a 401 on a stale login token
+        // (phone back from background). Force Clerk to issue a fresh one, retry once.
+        if (session.source === "failed" && !cancelled) {
+          try {
+            await getTokenRef.current({ skipCache: true });
+          } catch {
+            /* the retry below reports the failure */
+          }
+          if (cancelled) return;
+          session = await loadReportSession({
+            urlHint: effectiveHint,
+            context: logContext,
+            hydrate: false,
+            forceRefresh: true,
+          });
+        }
         if (!cancelled) {
           if (session.reportId && typeof window !== "undefined") {
             try { localStorage.setItem("reportId", session.reportId); } catch {}
           }
           setReportId(session.reportId);
+          setLookupFailed(session.source === "failed");
           setRecovering(false);
           setReady(true);
         }
@@ -85,7 +108,14 @@ export function useClientReportId({
     return () => {
       cancelled = true;
     };
-  }, [urlHint, isLoaded, isSignedIn, recoverFromServer, logContext]);
+    // attempt: bumped by retry() to run the lookup again.
+  }, [urlHint, isLoaded, isSignedIn, recoverFromServer, logContext, attempt]);
 
-  return { reportId, ready, recovering };
+  const retry = useCallback(() => {
+    setLookupFailed(false);
+    setReady(false);
+    setAttempt((n) => n + 1);
+  }, []);
+
+  return { reportId, ready, recovering, lookupFailed, retry };
 }

@@ -206,6 +206,10 @@ export const messagesEnUS = {
     friendGateSurveyOptional: "The short survey is optional and makes the analysis more accurate.",
     friendGateReturnNote: "When you're done, you'll come straight back to adding a friend.",
     friendGateStartCta: "Add my details (free)",
+    profileCheckingBody: "Checking your account...",
+    profileLookupFailedTitle: "We need to reconnect your account",
+    profileLookupFailedBody: "Your saved details and survey are safe. We just couldn't reach your account this time. Tap below to reconnect.",
+    profileLookupFailedRetry: "Reconnect",
     friendGateBirthCta: "Enter my birth date (free)",
     friendGateSurveyCta: "Continue the survey (free)",
     friendGateCheckFailed: "We couldn't check your details. Please try again shortly.",
@@ -2678,6 +2682,10 @@ export type MessageCatalog = {
     friendGateSurveyOptional: string;
     friendGateReturnNote: string;
     friendGateStartCta: string;
+    profileCheckingBody: string;
+    profileLookupFailedTitle: string;
+    profileLookupFailedBody: string;
+    profileLookupFailedRetry: string;
     friendGateBirthCta: string;
     friendGateSurveyCta: string;
     friendGateCheckFailed: string;

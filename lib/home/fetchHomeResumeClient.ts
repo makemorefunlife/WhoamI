@@ -43,13 +43,13 @@ export async function fetchHomeResumeClient(
   } & Partial<HomeResumePayload>;
 
   if (!res.ok) {
-    const result = {
+    // Never cache a failure: a 401 while Clerk refreshes its token would
+    // otherwise pin "no profile" for the whole TTL.
+    return {
       ok: false as const,
       status: res.status,
       error: body.error ?? "탐사 상태를 불러오지 못했어요.",
     };
-    resumeCache = { key: cacheKey, at: now, result };
-    return result;
   }
 
   const result = { ok: true as const, data: body as HomeResumePayload };
