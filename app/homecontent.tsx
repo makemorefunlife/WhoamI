@@ -92,6 +92,9 @@ export default function HomeContent() {
 
   useEffect(() => {
     setStitchAuthHandler(() => setAuthModalOpen(true));
+    // Mobile browsers reload the tab after a trip to the mail app; Clerk's hash
+    // (#/factor-one…) says sign-in was mid-way, so reopen it there.
+    if (window.location.hash.startsWith("#/")) setAuthModalOpen(true);
     return () => setStitchAuthHandler(null);
   }, []);
 

@@ -61,6 +61,10 @@ export default function SurveyV2Page() {
   const [advancing, setAdvancing] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  // Reopen sign-in after a mobile tab reload mid-way (Clerk hash #/factor-one…).
+  useEffect(() => {
+    if (window.location.hash.startsWith("#/")) setAuthModalOpen(true);
+  }, []);
   const ownedReportIdRef = useRef<string>("");
   const submitStartedRef = useRef(false);
   const postLoginResumeConsumedRef = useRef(false);
