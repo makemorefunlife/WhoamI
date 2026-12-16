@@ -313,8 +313,14 @@ function InviteBirthContent() {
   const handleDraftFormSubmit = useCallback(() => {
     if (!birthForm || !birthReady || busy) return;
     writePendingBirthDraft(birthForm);
+    // ko-KR invite: see the relationship first (guest: name + consent), sign-up
+    // is offered after. Connect links and other locales keep sign-up here.
+    if (locale === "ko-KR" && localStorage.getItem("inviteToken")?.trim()) {
+      router.push(localize("/invite/guest"));
+      return;
+    }
     setEntryMode("signup");
-  }, [birthForm, birthReady, busy]);
+  }, [birthForm, birthReady, busy, locale, router, localize]);
 
   const draftMode = !reportId;
 
